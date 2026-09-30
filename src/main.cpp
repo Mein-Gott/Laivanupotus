@@ -1,18 +1,21 @@
 #include <Arduino.h>
+#include "GameLogic.h"
+#include <StandardCplusplus.h>
 
-// put function declarations here:
-int myFunction(int, int);
 
-void setup() {
-  // put your setup code here, to run once:
-  int result = myFunction(2, 3);
+GameLogic gameLogic;
+
+
+void setup()
+{
+	if (constants::RUN_IN_DEBUG_MODE){
+		Serial.begin(constants::BAUD_RATE);
+	}
+
+	gameLogic = GameLogic();
 }
 
-void loop() {
-  // put your main code here, to run repeatedly:
-}
-
-// put function definitions here:
-int myFunction(int x, int y) {
-  return x + y;
+void loop()
+{
+  
 }
