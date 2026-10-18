@@ -1,6 +1,5 @@
 #pragma once
 #include <Arduino.h>
-#include <StandardCplusplus.h>
 
 #include <vector>
 #include "constants.h"
@@ -20,7 +19,8 @@ enum class BoatState
 	empty_shot,
 	boat_no_shot,
 	boat_shot,
-	boat_shipwreck
+	boat_shipwreck,
+	invalid
 };
 
 enum class ShotState
@@ -28,7 +28,8 @@ enum class ShotState
 	empty_no_shot,
 	empty_shot,
 	boat_shot,
-	boat_shipwreck
+	boat_shipwreck,
+	invalid
 };
 
 

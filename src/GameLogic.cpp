@@ -1,6 +1,5 @@
 #include "GameLogic.h"
 #include <Arduino.h>
-#include <StandardCplusplus.h>
 
 #include <vector>
 #include "constants.h"
@@ -11,19 +10,19 @@
 
 GameLogic::GameLogic()
 {
-    players[0] = Player{
+    players.push_back(Player{
 		std::vector<std::vector<BoatState>>(constants::ROWS, std::vector<BoatState>(constants::COLUMNS, BoatState::empty_no_shot)),
 		std::vector<std::vector<ShotState>>(constants::ROWS, std::vector<ShotState>(constants::COLUMNS, ShotState::empty_no_shot)),
 		constants::BOAT_AREA
-	};
-	players[1] = Player{
+	});
+	players.push_back(Player{
 		std::vector<std::vector<BoatState>>(constants::ROWS, std::vector<BoatState>(constants::COLUMNS, BoatState::empty_no_shot)),
 		std::vector<std::vector<ShotState>>(constants::ROWS, std::vector<ShotState>(constants::COLUMNS, ShotState::empty_no_shot)),
 		constants::BOAT_AREA
-	};
+	});
 
     player_in_turn = 0;
-	current_boat_length_index = constants::BOAT_LENGTHS[0];
+	current_boat_length_index = 0;
 	gameState = GameState::place_boats;
 }
 
@@ -55,10 +54,10 @@ void GameLogic::placeBoat(const Action& action)
 
 	for (int i = 0; i < boat_length; ++i)
 	{
-		int true_row_index{ getRowIndex(action.row_knob_value, i, action.orientation_knob_value) };
-		int true_column_index{ getRowIndex(action.row_knob_value, i, action.orientation_knob_value) };
+		const int true_row_index{ getRowIndex(action.row_knob_value, i, action.orientation_knob_value) };
+		const int true_column_index{ getColumnIndex(action.column_knob_value, i, action.orientation_knob_value) };
 
-		players[action.player_id].boat_positions[true_row_index][true_column_index] == BoatState::boat_no_shot;
+		players[action.player_id].boat_positions[true_row_index][true_column_index] = BoatState::boat_no_shot;
 	}
 
 	switchTurn();
@@ -76,15 +75,15 @@ void GameLogic::makeStrike(const Action& action)
 
 	if (players[victim].boat_positions[action.row_knob_value][action.column_knob_value] == BoatState::empty_no_shot)
 	{
-		players[striker].shot_positions[action.row_knob_value][action.column_knob_value] == ShotState::empty_shot;
-		players[victim].boat_positions[action.row_knob_value][action.column_knob_value] == BoatState::empty_shot;
+		players[striker].shot_positions[action.row_knob_value][action.column_knob_value] = ShotState::empty_shot;
+		players[victim].boat_positions[action.row_knob_value][action.column_knob_value] = BoatState::empty_shot;
 		return switchTurn();
 	}
 
 	if (players[victim].boat_positions[action.row_knob_value][action.column_knob_value] == BoatState::boat_no_shot)
 	{
-		players[striker].shot_positions[action.row_knob_value][action.column_knob_value] == ShotState::boat_shot;
-		players[victim].boat_positions[action.row_knob_value][action.column_knob_value] == BoatState::boat_shot;
+		players[striker].shot_positions[action.row_knob_value][action.column_knob_value] = ShotState::boat_shot;
+		players[victim].boat_positions[action.row_knob_value][action.column_knob_value] = BoatState::boat_shot;
 		players[victim].boat_area_left -= 1;
 		
 		if (players[victim].boat_area_left == 0){
@@ -121,6 +120,8 @@ int GameLogic::oppositeId(const int& player_id)
 	else if (player_id == 1){
 		return 0;
 	}
+
+	return -1;
 }
 
 int GameLogic::getRowIndex(const int& row, const int& increment, const int& direction)
@@ -162,7 +163,7 @@ int GameLogic::getColumnIndex(const int& column, const int& increment, const int
 std::vector<std::vector<BoatState>> GameLogic::getBoatPositions(const int& player_id)
 {
 	if (!isValidPlayerId(player_id)){
-		return;
+		return std::vector<std::vector<BoatState>>(1, std::vector<BoatState>(1, BoatState::invalid));
 	}
 
 
@@ -172,7 +173,7 @@ std::vector<std::vector<BoatState>> GameLogic::getBoatPositions(const int& playe
 std::vector<std::vector<ShotState>> GameLogic::getShotPositions(const int& player_id)
 {
 	if (!isValidPlayerId(player_id)){
-		return;
+		return std::vector<std::vector<ShotState>>(1, std::vector<ShotState>(1, ShotState::invalid));
 	}
 
 
@@ -180,7 +181,7 @@ std::vector<std::vector<ShotState>> GameLogic::getShotPositions(const int& playe
 }
 
 
-bool isValidPlayerId(const int& player_id)
+bool GameLogic::isValidPlayerId(const int& player_id)
 {
 	if (player_id < 0 || player_id > 1){
 		if (constants::RUN_IN_DEBUG_MODE){
@@ -218,7 +219,7 @@ bool GameLogic::isValidForShipPlacement(const Action& action)
 	for (int i = 0; i < boat_length; ++i)
 	{
 		int true_row_index{ getRowIndex(action.row_knob_value, i, action.orientation_knob_value) };
-		int true_column_index{ getRowIndex(action.row_knob_value, i, action.orientation_knob_value) };
+		int true_column_index{ getColumnIndex(action.column_knob_value, i, action.orientation_knob_value) };
 
 		if (true_row_index == -1 || true_column_index == -1){
 			return false;
@@ -247,7 +248,7 @@ void GameLogic::switchTurn()
 
 	
 	else if (player_in_turn == 1){
-		player_in_turn == 0;
+		player_in_turn = 0;
 
 		if (gameState == GameState::place_boats)
 		{

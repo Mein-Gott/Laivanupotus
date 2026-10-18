@@ -1,9 +1,9 @@
 #include <Arduino.h>
 #include "GameLogic.h"
-#include <StandardCplusplus.h>
-
+#include "OLED.h"
 
 GameLogic gameLogic;
+OLED oled;
 
 
 void setup()
@@ -13,9 +13,10 @@ void setup()
 	}
 
 	gameLogic = GameLogic();
+	oled = OLED();
 }
 
 void loop()
 {
-  
+	oled.draw_boat_screen();	
 }
