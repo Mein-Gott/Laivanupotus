@@ -14,9 +14,10 @@ void setup()
 
 	gameLogic = GameLogic();
 	oled = OLED();
+	oled.begin();
 }
 
 void loop()
 {
-	oled.draw_boat_screen();	
+	oled.draw_boat_screen();
 }
