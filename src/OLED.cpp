@@ -20,22 +20,106 @@ OLED::OLED()
 
 }
 
-void OLED::begin()
+void OLED::setup()
 {
 	screen.begin();
+
+	first_player_boat_positions = std::vector<std::vector<BoatState>>(constants::ROWS, std::vector<BoatState>(constants::COLUMNS, BoatState::empty_no_shot));
+	first_player_shot_positions = std::vector<std::vector<ShotState>>(constants::ROWS, std::vector<ShotState>(constants::COLUMNS, ShotState::empty_no_shot));
+
+	second_player_boat_positions = std::vector<std::vector<BoatState>>(constants::ROWS, std::vector<BoatState>(constants::COLUMNS, BoatState::empty_no_shot));
+	second_player_shot_positions = std::vector<std::vector<ShotState>>(constants::ROWS, std::vector<ShotState>(constants::COLUMNS, ShotState::empty_no_shot));
 }
 
-void OLED::draw_boat_screen() // std::vector<std::vector<BoatState>> boat_positions
+void OLED::draw_screens() // std::vector<std::vector<BoatState>> boat_positions
 {
 	screen.firstPage();
 	do {
-    	screen.setFont(u8g2_font_ncenB14_tr);
-    	screen.drawStr(0,15,"Boat u8g2");
+		// FIRST PLAYER
+		// boats
+		for (int row = 0; row < constants::ROWS; ++row) {
+			for (int column = 0; column < constants::COLUMNS; ++column) {
+				if (first_player_boat_positions[row][column] == BoatState::empty_no_shot){
+					screen.drawBox(column * 3, row * 3 + 30, 1, 1);
+
+				}
+				else if (first_player_boat_positions[row][column] == BoatState::boat_no_shot){
+					screen.drawBox(column * 3, row * 3 + 30, 2, 2);
+				}
+			}
+		}
+		//shots
+		for (int row = 0; row < constants::ROWS; ++row) {
+			for (int column = 0; column < constants::COLUMNS; ++column) {
+				if (first_player_shot_positions[row][column] == ShotState::empty_no_shot)
+				{
+					screen.drawBox(column * 3 + 30, row * 3, 1, 1);
+				}
+				else if (first_player_shot_positions[row][column] == ShotState::empty_shot)
+				{
+					screen.drawBox(column * 3 + 30, row * 3, 2, 2);
+				}
+				else if (first_player_shot_positions[row][column] == ShotState::boat_shot)
+				{
+					continue;
+				}
+			}
+		}
+
+
+
+		// SECOND PLAYER
+		// boats
+		for (int row = 0; row < constants::ROWS; ++row) {
+			for (int column = 0; column < constants::COLUMNS; ++column) {
+				if (second_player_boat_positions[row][column] == BoatState::empty_no_shot){
+					screen.drawBox(column * 3 + 60, row * 3 + 30, 1, 1);
+
+				}
+				else if (second_player_boat_positions[row][column] == BoatState::boat_no_shot){
+					screen.drawBox(column * 3 + 60, row * 3 + 30, 2, 2);
+
+				}
+			}
+		}
+		//shots
+		for (int row = 0; row < constants::ROWS; ++row) {
+			for (int column = 0; column < constants::COLUMNS; ++column) {
+				if (first_player_shot_positions[row][column] == ShotState::empty_no_shot)
+				{
+					screen.drawBox(column * 3 + 90, row * 3, 1, 1);
+				}
+				else if (first_player_shot_positions[row][column] == ShotState::empty_shot)
+				{
+					screen.drawBox(column * 3 + 90, row * 3, 2, 2);
+				}
+				else if (first_player_shot_positions[row][column] == ShotState::boat_shot)
+				{
+					continue;
+				}
+			}
+		}
   	} while ( screen.nextPage() );
   	delay(1000);
 }
 
-// void OLED::draw_shot_u8g2(std::vector<std::vector<ShotState>> shot_positions)
-// {
-	
-// }
+
+void OLED::update_boat_screen(const int& player_id, std::vector<std::vector<BoatState>> boat_positions)
+{
+	if (player_id == 0){
+		first_player_boat_positions = boat_positions;
+	}
+	else {
+		second_player_boat_positions = boat_positions;
+	}
+}
+
+void OLED::update_shot_screen(const int& player_id, std::vector<std::vector<ShotState>> shot_positions)
+{
+	if (player_id == 0){
+		first_player_shot_positions = shot_positions;
+	}
+	else {
+		second_player_shot_positions = shot_positions;
+	}
+}

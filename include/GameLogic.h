@@ -11,6 +11,14 @@ struct Action
 	int row_knob_value{ 0 }; // 0 - 9
 	int column_knob_value{ 0 }; // 0 - 9
 	int orientation_knob_value{ 0 }; // 0 - 4
+
+	Action(int player, int row, int column, int orientation)
+    	: player_id(player),
+        row_knob_value(row),
+        column_knob_value(column),
+        orientation_knob_value(orientation)
+    {
+    }
 };
 
 enum class BoatState
