@@ -1,9 +1,11 @@
 #include <Arduino.h>
 #include "GameLogic.h"
 #include "OLED.h"
+#include "Controls.h"
 
 GameLogic gameLogic;
 OLED oled;
+Controls controls(18, 19, 21);
 
 
 void setup()
@@ -12,12 +14,13 @@ void setup()
 		Serial.begin(constants::BAUD_RATE);
 	}
 
-	gameLogic = GameLogic();
-	oled = OLED();
-	oled.setup();
+	// oled.setup();
+
+	controls.setup();
 }
 
 void loop()
 {
-	oled.draw_screens();
+	// oled.draw_screens();
+	controls.loop();
 }

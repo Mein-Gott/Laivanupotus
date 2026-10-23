@@ -29,6 +29,4 @@ private:
 
     std::vector<std::vector<BoatState>> second_player_boat_positions;
     std::vector<std::vector<ShotState>> second_player_shot_positions;
-
-private:
 };
