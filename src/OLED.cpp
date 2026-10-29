@@ -17,7 +17,6 @@ OLED::OLED()
 		/* data= */ 21
 	)
 {
-
 }
 
 void OLED::setup()

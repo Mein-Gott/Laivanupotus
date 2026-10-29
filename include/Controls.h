@@ -9,27 +9,36 @@
 
 class Controls {
 public:
-    Controls(int clk, int dt, int sw)
-        : pin_CLK(clk), pin_DT(dt), pin_SW(sw) {}
-
-    void setup();
-    void loop();
-
-private: 
-    const int pin_CLK;
-    const int pin_DT;
-    const int pin_SW;
-
-
-    int encoder_position { 0 };
-    int last_encoder_position { 0 };
-
-    int last_CLK;
-    int current_CLK;
+	Controls();
+	void setup(const constants::PLAYER_CONTROL_PINS& control_pins);
+	void loop();
 
 private:
-    static Controls* instance;
-    static void encoderISR();
+	class Encoder
+	{
+	public:
+		Encoder();
+		void setup(const int& clk, const int& dt);
 
-    void readEncoder();
+		int encoder_position { 0 };
+
+	private:
+		static void encoderISR(void* arg);
+		void readEncoder();
+	
+	private:
+		int pin_CLK { -1 };
+		int pin_DT { -1 };
+
+		int last_CLK;
+		int current_CLK;
+	};
+
+
+private:
+	int ok_button_pin_DT;
+	
+	Encoder row_knob;
+	Encoder column_knob;
+	Encoder orientation_knob;
 };

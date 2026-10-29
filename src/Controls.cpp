@@ -6,50 +6,94 @@
 #include "GameLogic.h"
 
 
-Controls* Controls::instance = nullptr;
+// CONTROLS:
 
-void Controls::setup()
+Controls::Controls()
 {
-	pinMode(pin_CLK, INPUT_PULLUP);
+}
+
+void Controls::setup(const constants::PLAYER_CONTROL_PINS& control_pins)
+{
+	ok_button_pin_DT = control_pins.OK_BUTTON_DT;
+
+	pinMode(ok_button_pin_DT, INPUT_PULLUP);
+
+	row_knob.setup(
+		control_pins.ROW_BUTTON_CLK,
+		control_pins.ROW_BUTTON_DT
+	);
+	column_knob.setup(
+		control_pins.COLUMN_BUTTON_CLK,
+		control_pins.COLUMN_BUTTON_DT
+	);
+	orientation_knob.setup(
+		control_pins.ORIENTATION_BUTTON_CLK,
+		control_pins.ORIENTATION_BUTTON_DT
+	);
+}
+
+void Controls::loop()
+{
+	if (digitalRead(ok_button_pin_DT) == LOW) {
+		Serial.println(row_knob.encoder_position);
+		Serial.println(column_knob.encoder_position);
+		Serial.println(orientation_knob.encoder_position);
+		Serial.println("----");
+
+		while (digitalRead(ok_button_pin_DT) == LOW) delay(10);
+  	}
+}
+
+
+
+
+
+
+// ENCODER:
+
+Controls::Encoder::Encoder()
+{
+}
+
+void Controls::Encoder::setup(const int& clk, const int& dt)
+{
+	pin_CLK = clk;
+	pin_DT = dt;
+
 	pinMode(pin_DT, INPUT_PULLUP);
-	pinMode(pin_SW, INPUT_PULLUP);
-
-	instance = this;
-
-	attachInterrupt(digitalPinToInterrupt(pin_CLK), Controls::encoderISR, CHANGE);
+	pinMode(pin_CLK, INPUT_PULLUP);
 
 	last_CLK = digitalRead(pin_CLK);
+
+	attachInterruptArg(
+        digitalPinToInterrupt(pin_CLK),
+        encoderISR,
+        this,
+        CHANGE
+    );
 }
 
-
-void Controls::encoderISR() {
-	if (instance != nullptr) {
-		instance->readEncoder();
-	}
+void Controls::Encoder::encoderISR(void* arg) {
+    Encoder* self = static_cast<Encoder*>(arg);
+    self->readEncoder();
 }
 
-void Controls::readEncoder() {
+void Controls::Encoder::readEncoder() {
 	current_CLK = digitalRead(pin_CLK);
 
 	if (current_CLK != last_CLK) {
 		if (digitalRead(pin_DT) != current_CLK) {
 			encoder_position++;
+			if (encoder_position >= 10){
+				encoder_position = 0;
+			}
 		} else {
 			encoder_position--;
+			if (encoder_position <= 0){
+				encoder_position = 9;
+			}
 		}
 	}
 
 	last_CLK = current_CLK;
-}
-
-void Controls::loop()
-{
-	if (encoder_position != last_encoder_position) {
-    	last_encoder_position = encoder_position;
-	}
-
-	if (digitalRead(pin_SW) == LOW) {
-		Serial.println(encoder_position);
-		while (digitalRead(pin_SW) == LOW) delay(10);
-  	}
 }

@@ -5,7 +5,7 @@
 
 GameLogic gameLogic;
 OLED oled;
-Controls controls(18, 19, 21);
+Controls player_1_controls;
 
 
 void setup()
@@ -16,11 +16,11 @@ void setup()
 
 	// oled.setup();
 
-	controls.setup();
+	player_1_controls.setup(constants::PLAYER_1_CONTROL_PINS);
 }
 
 void loop()
 {
 	// oled.draw_screens();
-	controls.loop();
+	player_1_controls.loop();
 }
