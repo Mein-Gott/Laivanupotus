@@ -13,8 +13,8 @@ OLED::OLED()
 	: screen(
 		U8G2_R0,
 		/* reset=*/ U8X8_PIN_NONE,
-		/* clock=*/ 22,
-		/* data= */ 21
+		/* clock=*/ constants::I2C_SCL_PIN,
+		/* data= */ constants::I2C_SDA_PIN
 	)
 {
 }

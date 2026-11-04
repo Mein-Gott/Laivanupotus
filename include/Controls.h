@@ -13,6 +13,11 @@ public:
 	void setup(const constants::PLAYER_CONTROL_PINS& control_pins);
 	void loop();
 
+	bool new_action_available { false };
+	int row_knob_value { 0 };
+	int column_knob_value { 0 };
+	int orientation_knob_value { 0 };
+
 private:
 	class Encoder
 	{

@@ -32,7 +32,7 @@ void GameLogic::continue_game(const Action& action)
 		return;
 	}
 
-
+	
 	if (gameState == GameState::place_boats){
 		placeBoat(action);
 	}

@@ -35,10 +35,11 @@ void Controls::setup(const constants::PLAYER_CONTROL_PINS& control_pins)
 void Controls::loop()
 {
 	if (digitalRead(ok_button_pin_DT) == LOW) {
-		Serial.println(row_knob.encoder_position);
-		Serial.println(column_knob.encoder_position);
-		Serial.println(orientation_knob.encoder_position);
-		Serial.println("----");
+		new_action_available = true;
+
+		row_knob_value = row_knob.encoder_position;
+		column_knob_value = column_knob.encoder_position;
+		orientation_knob_value = orientation_knob.encoder_position;
 
 		while (digitalRead(ok_button_pin_DT) == LOW) delay(10);
   	}
