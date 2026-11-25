@@ -1,8 +1,8 @@
 #include "GameLogic.h"
-#include <Arduino.h>
-
-#include <vector>
 #include "constants.h"
+
+#include <Arduino.h>
+#include <vector>
 
 
 

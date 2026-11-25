@@ -1,13 +1,129 @@
-#include <Arduino.h>
+#include "LedMatrix.h"
 #include "GameLogic.h"
-#include "OLED.h"
 #include "Controls.h"
+#include "ESPNOW.h"
+
+#include <Arduino.h>
+#include <esp_now.h>
+#include <WiFi.h>
+#include <cstdint>
 
 GameLogic gameLogic;
-OLED oled;
-Controls player_1_controls;
+LedMatrix ledMatrix;
+Controls controls;
 
-int player_in_turn { 0 };
+esp_now_peer_info_t peerInfo;
+
+uint8_t receiver_MAC_address[6];
+
+
+
+void send_matrices_to_secondary_board()
+{
+	const Boards boards{
+		gameLogic.getBoatPositions(1),
+		gameLogic.getShotPositions(1)
+	};
+
+	ESPNOW::BoardsMessage message = ESPNOW::serialize_boards(boards);
+
+	esp_err_t result = esp_now_send(
+		receiver_MAC_address,
+		reinterpret_cast<const uint8_t*>(&message),
+		sizeof(message)
+	);
+
+	if (result != ESP_OK) {
+		Serial.println("Error sending the matrices");
+	}
+}
+
+void main_board_cycle(Action action)
+{
+	gameLogic.continue_game(action);
+
+	// UPDATE MAIN BOARD LED MATRICES
+	ledMatrix.update_boat_screen(gameLogic.getBoatPositions(constants::PLAYER_DEVICE_INDEX));
+	ledMatrix.update_shot_screen(gameLogic.getShotPositions(constants::PLAYER_DEVICE_INDEX));
+
+	// UPDATE SECONDARY BOARD LED MATRICES
+	send_matrices_to_secondary_board();
+}
+
+
+void on_received_action(const uint8_t * mac, const uint8_t *incomingData, int len) {
+	Action action;
+
+  	memcpy(&action, incomingData, sizeof(action));
+
+	main_board_cycle(action);
+}
+
+// void on_received_matrices(const uint8_t * mac, const uint8_t *incomingData, int len) {
+// 	Serial.println("Got matrices");
+
+// 	Boards boards;
+
+//   	memcpy(&boards, incomingData, sizeof(boards));
+
+// 	ledMatrix.update_boat_screen(boards.boat_positions);
+// 	ledMatrix.update_shot_screen(boards.shot_positions);
+// }
+
+	
+void on_received_matrices(const uint8_t* mac, const uint8_t* incomingData, int len)
+{
+    if (len != sizeof(ESPNOW::BoardsMessage)) {
+        Serial.println("Invalid BoardsMessage size");
+        return;
+    }
+
+    ESPNOW::BoardsMessage message;
+    memcpy(&message, incomingData, sizeof(message));
+
+
+	// Run code below in loop() instead of here?
+	Boards boards = ESPNOW::deserialize_boards(message);
+
+    ledMatrix.update_boat_screen(boards.boat_positions);
+	ledMatrix.update_shot_screen(boards.shot_positions);
+}
+
+
+
+
+
+
+void setup_ESP_NOW()
+{
+	if (constants::PLAYER_DEVICE_INDEX == 0) {
+		memcpy(receiver_MAC_address, constants::SECONDARY_BOARD_MAC_ADDRESS, 6);
+	} else {
+		memcpy(receiver_MAC_address, constants::MAIN_BOARD_MAC_ADDRESS, 6);
+	}
+
+	WiFi.mode(WIFI_STA);
+
+	if (esp_now_init() != ESP_OK) {
+    	Serial.println("Error initializing ESP-NOW");
+    	return;
+  	}
+
+	if (constants::PLAYER_DEVICE_INDEX == 0) {
+		esp_now_register_recv_cb(on_received_action);
+	} else if (constants::PLAYER_DEVICE_INDEX == 1) {
+		esp_now_register_recv_cb(on_received_matrices);
+	}
+
+	memcpy(peerInfo.peer_addr, receiver_MAC_address, 6);
+  	peerInfo.channel = 0;  
+  	peerInfo.encrypt = false;
+
+	if (esp_now_add_peer(&peerInfo) != ESP_OK) {
+    	Serial.println("Failed to add peer");
+    	return;
+  	}
+}
 
 void setup()
 {
@@ -15,34 +131,60 @@ void setup()
 		Serial.begin(constants::BAUD_RATE);
 	}
 
-	oled.setup();
+	controls.setup(constants::CONTROL_PINS);
+	ledMatrix.setup();
 
-	player_1_controls.setup(constants::PLAYER_1_CONTROL_PINS);
+	setup_ESP_NOW();
+
+	if (constants::PLAYER_DEVICE_INDEX == 0)
+	{
+		ledMatrix.update_boat_screen(gameLogic.getBoatPositions(constants::PLAYER_DEVICE_INDEX));
+		ledMatrix.update_shot_screen(gameLogic.getShotPositions(constants::PLAYER_DEVICE_INDEX));
+
+		send_matrices_to_secondary_board();
+	}
 }
+
+
+
+
+
+
+void send_action_to_main_board(Action action)
+{
+	esp_err_t result = esp_now_send(receiver_MAC_address, (uint8_t *) &action, sizeof(action));
+	
+	if (result != ESP_OK) {
+		Serial.println("Error sending the data");
+	}
+}
+
+
+
+
 
 void loop()
 {
-	oled.draw_screens();
-	player_1_controls.loop();
+	controls.loop();
 
-	if (player_1_controls.new_action_available){
-		gameLogic.continue_game(Action{
-			player_in_turn,
-			player_1_controls.row_knob_value,
-			player_1_controls.column_knob_value,
-			player_1_controls.orientation_knob_value
-		});
+	if (controls.new_action_available)
+	{
+		Action action{
+			constants::PLAYER_DEVICE_INDEX,
+			controls.row_knob_value,
+			controls.column_knob_value,
+			controls.orientation_knob_value
+		};
 
-
-		oled.update_boat_screen(player_in_turn, gameLogic.getBoatPositions(player_in_turn));
-		oled.update_shot_screen(player_in_turn, gameLogic.getShotPositions(player_in_turn));
-
-
-		player_1_controls.new_action_available = false;
-		if (player_in_turn == 0){
-			player_in_turn = 1;
-		} else {
-			player_in_turn = 0;
+		if (constants::PLAYER_DEVICE_INDEX == 0)
+		{
+			main_board_cycle(action);
 		}
+		else if (constants::PLAYER_DEVICE_INDEX == 1)
+		{
+			send_action_to_main_board(action);
+		}
+
+		controls.new_action_available = false;
 	}
 }

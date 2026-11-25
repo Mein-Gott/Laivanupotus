@@ -1,8 +1,9 @@
 #pragma once
-#include <Arduino.h>
-
-#include <vector>
 #include "constants.h"
+
+#include <Arduino.h>
+#include <vector>
+#include <cstdint>
 
 
 struct Action
@@ -12,7 +13,7 @@ struct Action
 	int column_knob_value{ 0 }; // 0 - 9
 	int orientation_knob_value{ 0 }; // 0 - 4
 
-	Action(int player, int row, int column, int orientation)
+	Action(int player = 0, int row = 0, int column = 0, int orientation = 0)
     	: player_id(player),
         row_knob_value(row),
         column_knob_value(column),
@@ -39,6 +40,23 @@ enum class ShotState
 	boat_shipwreck,
 	invalid
 };
+
+
+struct Boards
+{
+	std::vector<std::vector<BoatState>> boat_positions;
+	std::vector<std::vector<ShotState>> shot_positions;
+
+	Boards(
+		std::vector<std::vector<BoatState>> boats = std::vector<std::vector<BoatState>>(constants::ROWS, std::vector<BoatState>(constants::COLUMNS, BoatState::empty_no_shot)),
+		std::vector<std::vector<ShotState>> shots = std::vector<std::vector<ShotState>>(constants::ROWS, std::vector<ShotState>(constants::COLUMNS, ShotState::empty_no_shot))
+	)
+		: boat_positions(boats),
+		shot_positions(shots)
+	{
+	}
+};
+
 
 
 class GameLogic {
@@ -82,7 +100,7 @@ private:
 	};
 
 private:
-    int player_in_turn; // 0 or 1. 0 acts first
+    int player_in_turn; // 0 or 1, 0 acts first
 	int current_boat_length_index; // Running index for array "constants::BOAT_LENGTHS"
 
 	std::vector<Player> players;

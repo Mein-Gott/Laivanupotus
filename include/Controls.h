@@ -1,9 +1,10 @@
 #pragma once
+#include "constants.h"
+#include "GameLogic.h"
+
 #include <Arduino.h>
 #include <vector>
 
-#include "constants.h"
-#include "GameLogic.h"
 
 
 
@@ -28,8 +29,8 @@ private:
 		int encoder_position { 0 };
 
 	private:
-		static void encoderISR(void* arg);
-		void readEncoder();
+		static void encoder_ISR(void* arg);
+		void read_encoder();
 	
 	private:
 		int pin_CLK { -1 };

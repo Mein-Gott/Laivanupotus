@@ -1,7 +1,12 @@
 #pragma once
+#include <cstdint>
+
 
 namespace constants
 {
+    // Main board ('0') keeps track of the game state. Upload to one board with this set to '0' and the other with '1'.
+    // Set the MAC-addresses below to match the choice of main and secondary board
+    constexpr int PLAYER_DEVICE_INDEX { 1 };
     constexpr int ROWS { 10 };
     constexpr int COLUMNS { 10 };
 
@@ -9,36 +14,66 @@ namespace constants
     constexpr int NUMBER_OF_BOATS { 6 }; // Has to match the length of the BOAT_LENGTHS array
     constexpr int BOAT_AREA { 18 }; // Has to match the sum of the BOAT_LENGTHS array
 
-	constexpr bool RUN_IN_DEBUG_MODE{ false };
+	constexpr bool RUN_IN_DEBUG_MODE{ true };
 	constexpr int BAUD_RATE{ 115200 };
 
 
     struct PLAYER_CONTROL_PINS {
-        int ROW_BUTTON_CLK { 0 };
-        int ROW_BUTTON_DT { 0 };
+        int ROW_BUTTON_CLK;
+        int ROW_BUTTON_DT;
 
-        int COLUMN_BUTTON_CLK { 0 };
-        int COLUMN_BUTTON_DT { 0 };
+        int COLUMN_BUTTON_CLK;
+        int COLUMN_BUTTON_DT;
 
-        int ORIENTATION_BUTTON_CLK { 0 };
-        int ORIENTATION_BUTTON_DT { 0 };
+        int ORIENTATION_BUTTON_CLK;
+        int ORIENTATION_BUTTON_DT;
 
-        int OK_BUTTON_DT { 0 };
+        int OK_BUTTON_DT;
 
-        PLAYER_CONTROL_PINS(int row_clk, int row_dt, int column_clk, int column_dt, int orientation_clk, int orientation_dt, int ok_dt)
+        // Some encoders seem to prefer doing two steps with one click
+        bool USING_DOUBLE_STEPPING_ENCODERS;
+
+        constexpr PLAYER_CONTROL_PINS(int row_clk = 32, int row_dt = 33, int column_clk = 25, int column_dt = 26, int orientation_clk = 27, int orientation_dt = 14, int ok_dt = 4, bool is_double_stepping = false)
     	: ROW_BUTTON_CLK(row_clk),
         ROW_BUTTON_DT(row_dt),
         COLUMN_BUTTON_CLK(column_clk),
         COLUMN_BUTTON_DT(column_dt),
         ORIENTATION_BUTTON_CLK(orientation_clk),
         ORIENTATION_BUTTON_DT(orientation_dt),
-        OK_BUTTON_DT(ok_dt)
+        OK_BUTTON_DT(ok_dt),
+        USING_DOUBLE_STEPPING_ENCODERS(is_double_stepping)
         {
         }
     };
 
-    const PLAYER_CONTROL_PINS PLAYER_1_CONTROL_PINS {32, 33, 25, 26, 27, 14, 4};
+    constexpr PLAYER_CONTROL_PINS CONTROL_PINS {32, 33, 25, 26, 27, 14, 4, true};
 
+
+    // For OLED-screen
     constexpr int I2C_SCL_PIN { 22 };
     constexpr int I2C_SDA_PIN { 21 };
+
+
+    struct PLAYER_LED_SETTINGS {
+        int LED_PIN;
+        int PLAYER_LED_PIXEL_COUNT;
+
+        int BOAT_SCREEN_ORIENTATION;
+        int SHOT_SCREEN_ORIENTATION;
+
+        constexpr PLAYER_LED_SETTINGS(int led_pin = 18, int player_led_pixel_count = 512, int boat_screen_orientation = 0, int shot_screen_orientation = 0)
+    	: LED_PIN(led_pin),
+        PLAYER_LED_PIXEL_COUNT(player_led_pixel_count),
+        BOAT_SCREEN_ORIENTATION(boat_screen_orientation),
+        SHOT_SCREEN_ORIENTATION(shot_screen_orientation)
+        {
+        }
+    };
+
+    constexpr PLAYER_LED_SETTINGS LED_SETTINGS {18, 512, 0, 0};
+
+
+
+    constexpr uint8_t MAIN_BOARD_MAC_ADDRESS[] = {0x2C, 0xBC, 0xBB, 0x0C, 0xF6, 0xC4};
+    constexpr uint8_t SECONDARY_BOARD_MAC_ADDRESS[] = {0xB0, 0xCB, 0xD8, 0x7D, 0x59, 0x60};
 }

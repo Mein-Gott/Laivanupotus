@@ -1,9 +1,10 @@
 #include "Controls.h"
+#include "constants.h"
+#include "GameLogic.h"
+
 #include <Arduino.h>
 #include <vector>
 
-#include "constants.h"
-#include "GameLogic.h"
 
 
 // CONTROLS:
@@ -68,18 +69,19 @@ void Controls::Encoder::setup(const int& clk, const int& dt)
 
 	attachInterruptArg(
         digitalPinToInterrupt(pin_CLK),
-        encoderISR,
+        encoder_ISR,
         this,
         CHANGE
     );
 }
 
-void Controls::Encoder::encoderISR(void* arg) {
+void Controls::Encoder::encoder_ISR(void* arg) {
     Encoder* self = static_cast<Encoder*>(arg);
-    self->readEncoder();
+    self->read_encoder();
 }
 
-void Controls::Encoder::readEncoder() {
+void Controls::Encoder::read_encoder()
+{
 	current_CLK = digitalRead(pin_CLK);
 
 	if (current_CLK != last_CLK) {
