@@ -62,19 +62,28 @@ namespace constants
         int BOAT_SCREEN_ORIENTATION;
         int SHOT_SCREEN_ORIENTATION;
 
+        int LEFT_OFFSET; // Used to center the game board
+        int TOP_OFFSET; // Used to center the game board
+
         int BRIGHTNESS; // 0 - 255
 
-        constexpr PLAYER_LED_SETTINGS(int led_pin = 18, int player_led_pixel_count = 512, int boat_screen_orientation = 0, int shot_screen_orientation = 0, int brightness = 20)
+        constexpr PLAYER_LED_SETTINGS(int led_pin = 18, int player_led_pixel_count = 512,
+            int boat_screen_orientation = 0, int shot_screen_orientation = 0, 
+            int left_offset = 3, int top_offset = 3,
+            int brightness = 20
+        )
     	: LED_PIN(led_pin),
         PLAYER_LED_PIXEL_COUNT(player_led_pixel_count),
         BOAT_SCREEN_ORIENTATION(boat_screen_orientation),
         SHOT_SCREEN_ORIENTATION(shot_screen_orientation),
+        LEFT_OFFSET(left_offset),
+        TOP_OFFSET(top_offset),
         BRIGHTNESS(brightness)
         {
         }
     };
 
-    constexpr PLAYER_LED_SETTINGS LED_SETTINGS {18, 512, 0, 0, 20};
+    constexpr PLAYER_LED_SETTINGS LED_SETTINGS {18, 512, 0, 0, 3, 3, 20};
 
 
 

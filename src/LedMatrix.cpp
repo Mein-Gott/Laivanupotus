@@ -33,27 +33,30 @@ void LedMatrix::setup()
 
 void LedMatrix::update_boat_screen(std::vector<std::vector<BoatState>> boat_positions)
 {
-    for (int row = 0; row < constants::ROWS; ++row) {
-        for (int column = 0; column < constants::COLUMNS; ++column) {
-            if (boat_positions[row][column] == BoatState::empty_no_shot)
+    for (int game_row = 0; game_row < constants::ROWS; ++game_row) {
+        for (int game_column = 0; game_column < constants::COLUMNS; ++game_column) {
+            const int offset_row {game_row + constants::LED_SETTINGS.TOP_OFFSET};
+            const int offset_column {game_column + constants::LED_SETTINGS.LEFT_OFFSET};
+
+            if (boat_positions[game_row][game_column] == BoatState::empty_no_shot)
             {
-                pixels.setPixelColor(get_pixel_index(0, row, column), pixels.Color(0, 150, 0));
+                pixels.setPixelColor(get_pixel_index(0, offset_row, offset_column), pixels.Color(158, 175, 240));
             }
-            else if (boat_positions[row][column] == BoatState::empty_shot)
+            else if (boat_positions[game_row][game_column] == BoatState::empty_shot)
             {
-                pixels.setPixelColor(get_pixel_index(0, row, column), pixels.Color(16, 45, 230));
+                pixels.setPixelColor(get_pixel_index(0, offset_row, offset_column), pixels.Color(184, 175, 0));
             }
-            else if (boat_positions[row][column] == BoatState::boat_no_shot)
+            else if (boat_positions[game_row][game_column] == BoatState::boat_no_shot)
             {
-                pixels.setPixelColor(get_pixel_index(0, row, column), pixels.Color(16, 230, 16));
+                pixels.setPixelColor(get_pixel_index(0, offset_row, offset_column), pixels.Color(0, 22, 105));
             }
-            else if (boat_positions[row][column] == BoatState::boat_shot)
+            else if (boat_positions[game_row][game_column] == BoatState::boat_shot)
             {
-                pixels.setPixelColor(get_pixel_index(0, row, column), pixels.Color(230, 37, 16));
+                pixels.setPixelColor(get_pixel_index(0, offset_row, offset_column), pixels.Color(184, 0, 0));
             }
-            else if (boat_positions[row][column] == BoatState::boat_shipwreck)
+            else if (boat_positions[game_row][game_column] == BoatState::boat_shipwreck)
             {
-                pixels.setPixelColor(get_pixel_index(0, row, column), pixels.Color(94, 51, 1));
+                pixels.setPixelColor(get_pixel_index(0, offset_row, offset_column), pixels.Color(184, 80, 0));
             }
         }
     }
@@ -63,23 +66,26 @@ void LedMatrix::update_boat_screen(std::vector<std::vector<BoatState>> boat_posi
 
 void LedMatrix::update_shot_screen(std::vector<std::vector<ShotState>> shot_positions)
 {
-    for (int row = 0; row < constants::ROWS; ++row) {
-        for (int column = 0; column < constants::COLUMNS; ++column) {
-            if (shot_positions[row][column] == ShotState::empty_no_shot)
+    for (int game_row = 0; game_row < constants::ROWS; ++game_row) {
+        for (int game_column = 0; game_column < constants::COLUMNS; ++game_column) {
+            const int offset_row {game_row + constants::LED_SETTINGS.TOP_OFFSET};
+            const int offset_column {game_column + constants::LED_SETTINGS.LEFT_OFFSET};
+
+            if (shot_positions[game_row][game_column] == ShotState::empty_no_shot)
             {
-                pixels.setPixelColor(get_pixel_index(1, row, column), pixels.Color(250, 215, 175));
+                pixels.setPixelColor(get_pixel_index(1, offset_row, offset_column), pixels.Color(158, 175, 240));
             }
-            else if (shot_positions[row][column] == ShotState::empty_shot)
+            else if (shot_positions[game_row][game_column] == ShotState::empty_shot)
             {
-                pixels.setPixelColor(get_pixel_index(1, row, column), pixels.Color(16, 45, 230));
+                pixels.setPixelColor(get_pixel_index(1, offset_row, offset_column), pixels.Color(184, 175, 0));
             }
-            else if (shot_positions[row][column] == ShotState::boat_shot)
+            else if (shot_positions[game_row][game_column] == ShotState::boat_shot)
             {
-                pixels.setPixelColor(get_pixel_index(1, row, column), pixels.Color(230, 37, 16));
+                pixels.setPixelColor(get_pixel_index(1, offset_row, offset_column), pixels.Color(184, 0, 0));
             }
-            else if (shot_positions[row][column] == ShotState::boat_shipwreck)
+            else if (shot_positions[game_row][game_column] == ShotState::boat_shipwreck)
             {
-                pixels.setPixelColor(get_pixel_index(1, row, column), pixels.Color(94, 51, 1));
+                pixels.setPixelColor(get_pixel_index(1, offset_row, offset_column), pixels.Color(184, 80, 0));
             }
         }
     }
