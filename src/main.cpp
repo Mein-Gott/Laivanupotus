@@ -10,7 +10,7 @@
 
 GameLogic gameLogic;
 LedMatrix ledMatrix;
-Controls controls;
+Controls* controls = nullptr;
 
 esp_now_peer_info_t peerInfo;
 
@@ -58,17 +58,6 @@ void on_received_action(const uint8_t * mac, const uint8_t *incomingData, int le
 
 	main_board_cycle(action);
 }
-
-// void on_received_matrices(const uint8_t * mac, const uint8_t *incomingData, int len) {
-// 	Serial.println("Got matrices");
-
-// 	Boards boards;
-
-//   	memcpy(&boards, incomingData, sizeof(boards));
-
-// 	ledMatrix.update_boat_screen(boards.boat_positions);
-// 	ledMatrix.update_shot_screen(boards.shot_positions);
-// }
 
 	
 void on_received_matrices(const uint8_t* mac, const uint8_t* incomingData, int len)
@@ -131,15 +120,17 @@ void setup()
 		Serial.begin(constants::BAUD_RATE);
 	}
 
-	controls.setup(constants::CONTROL_PINS);
+	controls = new Controls();
+    controls->setup(constants::CONTROL_PINS);
+
 	ledMatrix.setup();
 
 	setup_ESP_NOW();
 
 	if (constants::PLAYER_DEVICE_INDEX == 0)
 	{
-		ledMatrix.update_boat_screen(gameLogic.getBoatPositions(constants::PLAYER_DEVICE_INDEX));
-		ledMatrix.update_shot_screen(gameLogic.getShotPositions(constants::PLAYER_DEVICE_INDEX));
+		ledMatrix.update_boat_screen(gameLogic.getBoatPositions(0));
+		ledMatrix.update_shot_screen(gameLogic.getShotPositions(0));
 
 		send_matrices_to_secondary_board();
 	}
@@ -165,15 +156,15 @@ void send_action_to_main_board(Action action)
 
 void loop()
 {
-	controls.loop();
+	controls->loop();
 
-	if (controls.new_action_available)
+	if (controls->new_action_available)
 	{
 		Action action{
 			constants::PLAYER_DEVICE_INDEX,
-			controls.row_knob_value,
-			controls.column_knob_value,
-			controls.orientation_knob_value
+			controls->row_knob_value,
+			controls->column_knob_value,
+			controls->orientation_knob_value
 		};
 
 		if (constants::PLAYER_DEVICE_INDEX == 0)
@@ -185,6 +176,6 @@ void loop()
 			send_action_to_main_board(action);
 		}
 
-		controls.new_action_available = false;
+		controls->new_action_available = false;
 	}
 }

@@ -26,6 +26,7 @@ void LedMatrix::setup()
 
 	pixels.begin();
     pixels.clear();
+    pixels.setBrightness(constants::LED_SETTINGS.BRIGHTNESS);
 }
 
 

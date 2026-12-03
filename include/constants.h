@@ -6,7 +6,7 @@ namespace constants
 {
     // Main board ('0') keeps track of the game state. Upload to one board with this set to '0' and the other with '1'.
     // Set the MAC-addresses below to match the choice of main and secondary board
-    constexpr int PLAYER_DEVICE_INDEX { 1 };
+    constexpr int PLAYER_DEVICE_INDEX { 0 };
     constexpr int ROWS { 10 };
     constexpr int COLUMNS { 10 };
 
@@ -46,6 +46,7 @@ namespace constants
         }
     };
 
+    // Only one shared control pin layout is possible, so make the control pin connections identical for each board
     constexpr PLAYER_CONTROL_PINS CONTROL_PINS {32, 33, 25, 26, 27, 14, 4, true};
 
 
@@ -61,16 +62,19 @@ namespace constants
         int BOAT_SCREEN_ORIENTATION;
         int SHOT_SCREEN_ORIENTATION;
 
-        constexpr PLAYER_LED_SETTINGS(int led_pin = 18, int player_led_pixel_count = 512, int boat_screen_orientation = 0, int shot_screen_orientation = 0)
+        int BRIGHTNESS; // 0 - 255
+
+        constexpr PLAYER_LED_SETTINGS(int led_pin = 18, int player_led_pixel_count = 512, int boat_screen_orientation = 0, int shot_screen_orientation = 0, int brightness = 20)
     	: LED_PIN(led_pin),
         PLAYER_LED_PIXEL_COUNT(player_led_pixel_count),
         BOAT_SCREEN_ORIENTATION(boat_screen_orientation),
-        SHOT_SCREEN_ORIENTATION(shot_screen_orientation)
+        SHOT_SCREEN_ORIENTATION(shot_screen_orientation),
+        BRIGHTNESS(brightness)
         {
         }
     };
 
-    constexpr PLAYER_LED_SETTINGS LED_SETTINGS {18, 512, 0, 0};
+    constexpr PLAYER_LED_SETTINGS LED_SETTINGS {18, 512, 0, 0, 20};
 
 
 
