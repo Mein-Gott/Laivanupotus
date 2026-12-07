@@ -87,6 +87,24 @@ namespace constants
 
 
 
+    struct RGB {
+        uint8_t r;
+        uint8_t g;
+        uint8_t b;
+    };
+
+    namespace COLORS {
+        constexpr RGB EMPTY_NO_SHOT {20, 20, 20};
+        constexpr RGB EMPTY_SHOT {184, 175, 0};
+        constexpr RGB BOAT_NO_SHOT {0, 22, 105};
+        constexpr RGB BOAT_SHOT {184, 0, 0};
+        constexpr RGB BOAT_SHIPWRECK {184, 80, 0};
+        constexpr RGB CURSOR { 11, 219, 67 };
+        constexpr RGB ORIENTATION_CUE { 104, 168, 121 };
+    }
+
+
+
     constexpr uint8_t MAIN_BOARD_MAC_ADDRESS[] = {0x2C, 0xBC, 0xBB, 0x0C, 0xF6, 0xC4};
     constexpr uint8_t SECONDARY_BOARD_MAC_ADDRESS[] = {0xB0, 0xCB, 0xD8, 0x7D, 0x59, 0x60};
 }

@@ -8,6 +8,7 @@ namespace ESPNOW
     struct BoardsMessage {
         uint8_t boat_positions[constants::ROWS][constants::COLUMNS];
         uint8_t shot_positions[constants::ROWS][constants::COLUMNS];
+        uint8_t game_state;
     };
 
     
@@ -28,6 +29,8 @@ namespace ESPNOW
             }
         }
 
+        message.game_state = static_cast<uint8_t>(boards.game_state);
+        
         return message;
     }
 
@@ -39,12 +42,15 @@ namespace ESPNOW
             for (int column = 0; column < constants::COLUMNS; column++) {
 
                 boards.boat_positions[row][column] =
-                    static_cast<BoatState>(message.boat_positions[row][column]);
+                    static_cast<BoardState>(message.boat_positions[row][column]);
 
                 boards.shot_positions[row][column] =
-                    static_cast<ShotState>(message.shot_positions[row][column]);
+                    static_cast<BoardState>(message.shot_positions[row][column]);
             }
         }
+
+        boards.game_state = static_cast<GameState>(message.game_state);
+
 
         return boards;
     }

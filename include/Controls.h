@@ -14,12 +14,21 @@ public:
 	Controls();
 	void setup(const constants::PLAYER_CONTROL_PINS& control_pins);
 	void loop();
-	int cyclic_position(const int& position, const int& cycle_length);
 
 	bool new_action_available { false };
+	bool new_cursor_position_available { false };
 	int row_knob_value { 0 };
 	int column_knob_value { 0 };
 	int orientation_knob_value { 0 };
+
+
+private:
+	void update_knob_values();
+	int cyclic_position(const int& position, const int& cycle_length);
+	
+	static void callback(int32_t position);
+	void when_turned(int32_t position);
+	static Controls* instance;
 
 
 private:

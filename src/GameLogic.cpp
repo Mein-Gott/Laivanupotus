@@ -11,13 +11,13 @@
 GameLogic::GameLogic()
 {
     players.push_back(Player{
-		std::vector<std::vector<BoatState>>(constants::ROWS, std::vector<BoatState>(constants::COLUMNS, BoatState::empty_no_shot)),
-		std::vector<std::vector<ShotState>>(constants::ROWS, std::vector<ShotState>(constants::COLUMNS, ShotState::empty_no_shot)),
+		std::vector<std::vector<BoardState>>(constants::ROWS, std::vector<BoardState>(constants::COLUMNS, BoardState::empty_no_shot)),
+		std::vector<std::vector<BoardState>>(constants::ROWS, std::vector<BoardState>(constants::COLUMNS, BoardState::empty_no_shot)),
 		constants::BOAT_AREA
 	});
 	players.push_back(Player{
-		std::vector<std::vector<BoatState>>(constants::ROWS, std::vector<BoatState>(constants::COLUMNS, BoatState::empty_no_shot)),
-		std::vector<std::vector<ShotState>>(constants::ROWS, std::vector<ShotState>(constants::COLUMNS, ShotState::empty_no_shot)),
+		std::vector<std::vector<BoardState>>(constants::ROWS, std::vector<BoardState>(constants::COLUMNS, BoardState::empty_no_shot)),
+		std::vector<std::vector<BoardState>>(constants::ROWS, std::vector<BoardState>(constants::COLUMNS, BoardState::empty_no_shot)),
 		constants::BOAT_AREA
 	});
 
@@ -54,10 +54,10 @@ void GameLogic::placeBoat(const Action& action)
 
 	for (int i = 0; i < boat_length; ++i)
 	{
-		const int true_row_index{ getRowIndex(action.row_knob_value, i, action.orientation_knob_value) };
-		const int true_column_index{ getColumnIndex(action.column_knob_value, i, action.orientation_knob_value) };
+		const int true_row_index{ RelativeIndex::getRowIndex(action.row_knob_value, i, action.orientation_knob_value) };
+		const int true_column_index{ RelativeIndex::getColumnIndex(action.column_knob_value, i, action.orientation_knob_value) };
 
-		players[action.player_id].boat_positions[true_row_index][true_column_index] = BoatState::boat_no_shot;
+		players[action.player_id].boat_positions[true_row_index][true_column_index] = BoardState::boat_no_shot;
 	}
 
 	switchTurn();
@@ -68,22 +68,22 @@ void GameLogic::makeStrike(const Action& action)
 	const int striker{ action.player_id };
 	const int victim{ oppositeId(action.player_id) };
 
-	if (players[striker].shot_positions[action.row_knob_value][action.column_knob_value] != ShotState::empty_no_shot){
+	if (players[striker].shot_positions[action.row_knob_value][action.column_knob_value] != BoardState::empty_no_shot){
 		return;
 	}
 	
 
-	if (players[victim].boat_positions[action.row_knob_value][action.column_knob_value] == BoatState::empty_no_shot)
+	if (players[victim].boat_positions[action.row_knob_value][action.column_knob_value] == BoardState::empty_no_shot)
 	{
-		players[striker].shot_positions[action.row_knob_value][action.column_knob_value] = ShotState::empty_shot;
-		players[victim].boat_positions[action.row_knob_value][action.column_knob_value] = BoatState::empty_shot;
+		players[striker].shot_positions[action.row_knob_value][action.column_knob_value] = BoardState::empty_shot;
+		players[victim].boat_positions[action.row_knob_value][action.column_knob_value] = BoardState::empty_shot;
 		return switchTurn();
 	}
 
-	if (players[victim].boat_positions[action.row_knob_value][action.column_knob_value] == BoatState::boat_no_shot)
+	if (players[victim].boat_positions[action.row_knob_value][action.column_knob_value] == BoardState::boat_no_shot)
 	{
-		players[striker].shot_positions[action.row_knob_value][action.column_knob_value] = ShotState::boat_shot;
-		players[victim].boat_positions[action.row_knob_value][action.column_knob_value] = BoatState::boat_shot;
+		players[striker].shot_positions[action.row_knob_value][action.column_knob_value] = BoardState::boat_shot;
+		players[victim].boat_positions[action.row_knob_value][action.column_knob_value] = BoardState::boat_shot;
 		players[victim].boat_area_left -= 1;
 		
 		if (players[victim].boat_area_left == 0){
@@ -124,7 +124,7 @@ int GameLogic::oppositeId(const int& player_id)
 	return -1;
 }
 
-int GameLogic::getRowIndex(const int& row, const int& increment, const int& direction)
+int RelativeIndex::getRowIndex(const int& row, const int& increment, const int& direction)
 {
 	int true_row_index{ row };
 
@@ -141,7 +141,7 @@ int GameLogic::getRowIndex(const int& row, const int& increment, const int& dire
 
 	return true_row_index;
 }
-int GameLogic::getColumnIndex(const int& column, const int& increment, const int& direction)
+int RelativeIndex::getColumnIndex(const int& column, const int& increment, const int& direction)
 {
 	int true_column_index{ column };
 
@@ -160,22 +160,20 @@ int GameLogic::getColumnIndex(const int& column, const int& increment, const int
 }
 
 
-std::vector<std::vector<BoatState>> GameLogic::getBoatPositions(const int& player_id)
+std::vector<std::vector<BoardState>> GameLogic::getBoatPositions(const int& player_id)
 {
 	if (!isValidPlayerId(player_id)){
-		return std::vector<std::vector<BoatState>>(1, std::vector<BoatState>(1, BoatState::invalid));
+		return std::vector<std::vector<BoardState>>(1, std::vector<BoardState>(1, BoardState::invalid));
 	}
-
 
 	return players[player_id].boat_positions;
 }
 
-std::vector<std::vector<ShotState>> GameLogic::getShotPositions(const int& player_id)
+std::vector<std::vector<BoardState>> GameLogic::getShotPositions(const int& player_id)
 {
 	if (!isValidPlayerId(player_id)){
-		return std::vector<std::vector<ShotState>>(1, std::vector<ShotState>(1, ShotState::invalid));
+		return std::vector<std::vector<BoardState>>(1, std::vector<BoardState>(1, BoardState::invalid));
 	}
-
 
 	return players[player_id].shot_positions;
 }
@@ -218,13 +216,13 @@ bool GameLogic::isValidForShipPlacement(const Action& action)
 
 	for (int i = 0; i < boat_length; ++i)
 	{
-		int true_row_index{ getRowIndex(action.row_knob_value, i, action.orientation_knob_value) };
-		int true_column_index{ getColumnIndex(action.column_knob_value, i, action.orientation_knob_value) };
+		int true_row_index{ RelativeIndex::getRowIndex(action.row_knob_value, i, action.orientation_knob_value) };
+		int true_column_index{ RelativeIndex::getColumnIndex(action.column_knob_value, i, action.orientation_knob_value) };
 
 		if (true_row_index == -1 || true_column_index == -1){
 			return false;
 		}
-		if (players[action.player_id].boat_positions[true_row_index][true_column_index] == BoatState::boat_no_shot){
+		if (players[action.player_id].boat_positions[true_row_index][true_column_index] == BoardState::boat_no_shot){
 			return false;
 		}
 	}

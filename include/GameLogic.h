@@ -5,6 +5,12 @@
 #include <vector>
 #include <cstdint>
 
+namespace RelativeIndex
+{
+	int getRowIndex(const int& row, const int& increment, const int& direction); // Returns -1 if true coordinate is out of bounds
+	int getColumnIndex(const int& column, const int& increment, const int& direction); // Returns -1 if true coordinate is out of bounds
+}
+
 
 struct Action
 {
@@ -22,37 +28,39 @@ struct Action
     }
 };
 
-enum class BoatState
+enum class BoardState
 {
 	empty_no_shot,
 	empty_shot,
 	boat_no_shot,
 	boat_shot,
 	boat_shipwreck,
+	cursor,
+	orientation_cue,
 	invalid
 };
 
-enum class ShotState
+enum class GameState
 {
-	empty_no_shot,
-	empty_shot,
-	boat_shot,
-	boat_shipwreck,
-	invalid
+	place_boats,
+	make_strikes,
+	game_ends
 };
-
 
 struct Boards
 {
-	std::vector<std::vector<BoatState>> boat_positions;
-	std::vector<std::vector<ShotState>> shot_positions;
+	std::vector<std::vector<BoardState>> boat_positions;
+	std::vector<std::vector<BoardState>> shot_positions;
+	GameState game_state;
 
 	Boards(
-		std::vector<std::vector<BoatState>> boats = std::vector<std::vector<BoatState>>(constants::ROWS, std::vector<BoatState>(constants::COLUMNS, BoatState::empty_no_shot)),
-		std::vector<std::vector<ShotState>> shots = std::vector<std::vector<ShotState>>(constants::ROWS, std::vector<ShotState>(constants::COLUMNS, ShotState::empty_no_shot))
+		std::vector<std::vector<BoardState>> boats = std::vector<std::vector<BoardState>>(constants::ROWS, std::vector<BoardState>(constants::COLUMNS, BoardState::empty_no_shot)),
+		std::vector<std::vector<BoardState>> shots = std::vector<std::vector<BoardState>>(constants::ROWS, std::vector<BoardState>(constants::COLUMNS, BoardState::empty_no_shot)),
+		GameState state = GameState::place_boats
 	)
 		: boat_positions(boats),
-		shot_positions(shots)
+		shot_positions(shots),
+		game_state(state)
 	{
 	}
 };
@@ -65,9 +73,11 @@ public:
 
     void continue_game(const Action& action);
 
-	std::vector<std::vector<BoatState>> getBoatPositions(const int& player_id); // 0 == first player, 1 == second player
-	std::vector<std::vector<ShotState>> getShotPositions(const int& player_id); // 0 == first player, 1 == second player
+	std::vector<std::vector<BoardState>> getBoatPositions(const int& player_id); // 0 == first player, 1 == second player
+	std::vector<std::vector<BoardState>> getShotPositions(const int& player_id); // 0 == first player, 1 == second player
 	
+	GameState gameState;
+
 	
 private:
     void placeBoat(const Action& action);
@@ -80,21 +90,12 @@ private:
 	bool isValidPlayerId(const int& player_id);
 	bool isValidForShipPlacement(const Action& action);
 	int oppositeId(const int& player_id);
-	int getRowIndex(const int& row, const int& increment, const int& direction); // Returns -1 if true coordinate is out of bounds
-	int getColumnIndex(const int& column, const int& increment, const int& direction); // Returns -1 if true coordinate is out of bounds
 
-	enum class GameState
-	{
-		place_boats,
-		make_strikes,
-	};
-	GameState gameState;
 	
 	struct Player
 	{
-		std::vector<std::vector<BoatState>> boat_positions;
-
-		std::vector<std::vector<ShotState>> shot_positions;
+		std::vector<std::vector<BoardState>> boat_positions;
+		std::vector<std::vector<BoardState>> shot_positions;
 
 		int boat_area_left;
 	};

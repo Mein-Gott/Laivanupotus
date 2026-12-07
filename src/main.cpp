@@ -22,7 +22,8 @@ void send_matrices_to_secondary_board()
 {
 	const Boards boards{
 		gameLogic.getBoatPositions(1),
-		gameLogic.getShotPositions(1)
+		gameLogic.getShotPositions(1),
+		gameLogic.gameState
 	};
 
 	ESPNOW::BoardsMessage message = ESPNOW::serialize_boards(boards);
@@ -45,6 +46,7 @@ void main_board_cycle(Action action)
 	// UPDATE MAIN BOARD LED MATRICES
 	ledMatrix.update_boat_screen(gameLogic.getBoatPositions(constants::PLAYER_DEVICE_INDEX));
 	ledMatrix.update_shot_screen(gameLogic.getShotPositions(constants::PLAYER_DEVICE_INDEX));
+	ledMatrix.update_game_state(gameLogic.gameState);
 
 	// UPDATE SECONDARY BOARD LED MATRICES
 	send_matrices_to_secondary_board();
@@ -71,11 +73,12 @@ void on_received_matrices(const uint8_t* mac, const uint8_t* incomingData, int l
     memcpy(&message, incomingData, sizeof(message));
 
 
-	// Run code below in loop() instead of here?
+	// Change these to run in loop() instead of here?
 	Boards boards = ESPNOW::deserialize_boards(message);
 
     ledMatrix.update_boat_screen(boards.boat_positions);
 	ledMatrix.update_shot_screen(boards.shot_positions);
+	ledMatrix.update_game_state(boards.game_state);
 }
 
 
@@ -157,6 +160,13 @@ void send_action_to_main_board(Action action)
 void loop()
 {
 	controls->loop();
+
+	if (controls->new_cursor_position_available)
+	{
+		ledMatrix.update_cursor(controls->row_knob_value, controls->column_knob_value, controls->orientation_knob_value);
+
+		controls->new_cursor_position_available = false;
+	}
 
 	if (controls->new_action_available)
 	{
