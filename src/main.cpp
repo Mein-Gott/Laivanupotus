@@ -53,16 +53,21 @@ void main_board_cycle(Action action)
 }
 
 
-void on_received_action(const uint8_t * mac, const uint8_t *incomingData, int len) {
-	Action action;
+void on_received_action(const esp_now_recv_info_t* info, const uint8_t* incomingData, int len)
+{
+    if (len != sizeof(Action)) {
+        Serial.println("Invalid Action size");
+        return;
+    }
 
-  	memcpy(&action, incomingData, sizeof(action));
+    Action action;
+    memcpy(&action, incomingData, sizeof(action));
 
-	main_board_cycle(action);
+    main_board_cycle(action);
 }
 
-	
-void on_received_matrices(const uint8_t* mac, const uint8_t* incomingData, int len)
+
+void on_received_matrices(const esp_now_recv_info_t* info, const uint8_t* incomingData, int len)
 {
     if (len != sizeof(ESPNOW::BoardsMessage)) {
         Serial.println("Invalid BoardsMessage size");
@@ -72,13 +77,11 @@ void on_received_matrices(const uint8_t* mac, const uint8_t* incomingData, int l
     ESPNOW::BoardsMessage message;
     memcpy(&message, incomingData, sizeof(message));
 
-
-	// Change these to run in loop() instead of here?
-	Boards boards = ESPNOW::deserialize_boards(message);
+    Boards boards = ESPNOW::deserialize_boards(message);
 
     ledMatrix.update_boat_screen(boards.boat_positions);
-	ledMatrix.update_shot_screen(boards.shot_positions);
-	ledMatrix.update_game_state(boards.game_state);
+    ledMatrix.update_shot_screen(boards.shot_positions);
+    ledMatrix.update_game_state(boards.game_state);
 }
 
 
