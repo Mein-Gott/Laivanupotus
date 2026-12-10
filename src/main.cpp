@@ -26,7 +26,7 @@ void send_matrices_to_secondary_board()
 		gameLogic.getGameState()
 	};
 
-	ESPNOW::BoardsMessage message = ESPNOW::serialize_boards(boards);
+	ESPNOW::BoardsMessage message = ESPNOW::serializeBoards(boards);
 
 	esp_err_t result = esp_now_send(
 		receiver_MAC_address,
@@ -41,12 +41,12 @@ void send_matrices_to_secondary_board()
 
 void main_board_cycle(Action action)
 {
-	gameLogic.continue_game(action);
+	gameLogic.continueGame(action);
 
 	// UPDATE MAIN BOARD LED MATRICES
-	ledMatrix.update_boat_screen(gameLogic.getBoatPositions(constants::PLAYER_DEVICE_INDEX));
-	ledMatrix.update_shot_screen(gameLogic.getShotPositions(constants::PLAYER_DEVICE_INDEX));
-	ledMatrix.update_game_state(gameLogic.getGameState());
+	ledMatrix.updateBoatScreen(gameLogic.getBoatPositions(constants::PLAYER_DEVICE_INDEX));
+	ledMatrix.updateShotScreen(gameLogic.getShotPositions(constants::PLAYER_DEVICE_INDEX));
+	ledMatrix.updateGameState(gameLogic.getGameState());
 
 	// UPDATE SECONDARY BOARD LED MATRICES
 	send_matrices_to_secondary_board();
@@ -77,11 +77,11 @@ void on_received_matrices(const esp_now_recv_info_t* info, const uint8_t* incomi
     ESPNOW::BoardsMessage message;
     memcpy(&message, incomingData, sizeof(message));
 
-    Boards boards = ESPNOW::deserialize_boards(message);
+    Boards boards = ESPNOW::deserializeBoards(message);
 
-    ledMatrix.update_boat_screen(boards.boat_positions);
-    ledMatrix.update_shot_screen(boards.shot_positions);
-    ledMatrix.update_game_state(boards.game_state);
+    ledMatrix.updateBoatScreen(boards.boat_positions);
+    ledMatrix.updateShotScreen(boards.shot_positions);
+    ledMatrix.updateGameState(boards.game_state);
 }
 
 
@@ -135,8 +135,8 @@ void setup()
 
 	if (constants::PLAYER_DEVICE_INDEX == 0)
 	{
-		ledMatrix.update_boat_screen(gameLogic.getBoatPositions(0));
-		ledMatrix.update_shot_screen(gameLogic.getShotPositions(0));
+		ledMatrix.updateBoatScreen(gameLogic.getBoatPositions(0));
+		ledMatrix.updateShotScreen(gameLogic.getShotPositions(0));
 
 		send_matrices_to_secondary_board();
 	}
@@ -166,7 +166,7 @@ void loop()
 
 	if (controls->new_cursor_position_available)
 	{
-		ledMatrix.update_cursor(controls->row_knob_value, controls->column_knob_value, controls->orientation_knob_value);
+		ledMatrix.updateCursor(controls->row_knob_value, controls->column_knob_value, controls->orientation_knob_value);
 
 		controls->new_cursor_position_available = false;
 	}

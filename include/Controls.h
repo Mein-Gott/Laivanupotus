@@ -23,11 +23,11 @@ public:
 
 
 private:
-	void update_knob_values();
-	int cyclic_position(const int& position, const int& cycle_length);
+	void updateKnobValues();
+	int cyclicPosition(const int& position, const int& cycle_length);
 	
 	static void callback(int32_t position);
-	void when_turned(int32_t position);
+	void whenTurned(const int32_t& position);
 	static Controls* instance;
 
 

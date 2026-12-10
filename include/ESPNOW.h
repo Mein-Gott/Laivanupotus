@@ -14,7 +14,7 @@ namespace ESPNOW
     
 
 
-    BoardsMessage serialize_boards(const Boards& boards)
+    BoardsMessage serializeBoards(const Boards& boards)
     {
         BoardsMessage message{};
 
@@ -34,7 +34,7 @@ namespace ESPNOW
         return message;
     }
 
-    Boards deserialize_boards(const BoardsMessage& message)
+    Boards deserializeBoards(const BoardsMessage& message)
     {
         Boards boards;
 
@@ -50,7 +50,6 @@ namespace ESPNOW
         }
 
         boards.game_state = static_cast<GameState>(message.game_state);
-
 
         return boards;
     }

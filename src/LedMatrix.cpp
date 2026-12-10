@@ -33,7 +33,7 @@ void LedMatrix::setup()
 
 
 
-void LedMatrix::update_boat_screen(std::vector<std::vector<BoardState>> boats)
+void LedMatrix::updateBoatScreen(std::vector<std::vector<BoardState>> boats)
 {
     boat_positions = boats; // Save updated values to let cursor change values safely
 
@@ -41,14 +41,14 @@ void LedMatrix::update_boat_screen(std::vector<std::vector<BoardState>> boats)
     {
         for (int game_column = 0; game_column < constants::COLUMNS; ++game_column)
         {
-            set_to_corresponding_color(0, game_row, game_column, boat_positions[game_row][game_column]);
+            setToCorrespondingColor(0, game_row, game_column, boat_positions[game_row][game_column]);
         }
     }
 
     pixels.show();
 }
 
-void LedMatrix::update_shot_screen(std::vector<std::vector<BoardState>> shots)
+void LedMatrix::updateShotScreen(std::vector<std::vector<BoardState>> shots)
 {
     shot_positions = shots;
 
@@ -56,7 +56,7 @@ void LedMatrix::update_shot_screen(std::vector<std::vector<BoardState>> shots)
     {
         for (int game_column = 0; game_column < constants::COLUMNS; ++game_column)
         {
-            set_to_corresponding_color(1, game_row, game_column, shot_positions[game_row][game_column]);
+            setToCorrespondingColor(1, game_row, game_column, shot_positions[game_row][game_column]);
         }
     }
 
@@ -64,17 +64,17 @@ void LedMatrix::update_shot_screen(std::vector<std::vector<BoardState>> shots)
 }
 
 
-void LedMatrix::update_game_state(GameState& state)
+void LedMatrix::updateGameState(const GameState& state)
 {
     if (state != game_state)
     {
-        update_cursor(previous_cursor_row_index, previous_cursor_column_index, previous_cursor_orientation);
+        updateCursor(previous_cursor_row_index, previous_cursor_column_index, previous_cursor_orientation);
         game_state = state;
     }
 }
 
 
-void LedMatrix::update_cursor(const int& row_index, const int& column_index, const int& orientation)
+void LedMatrix::updateCursor(const int& row_index, const int& column_index, const int& orientation)
 {
     int current_board_index { 0 };
 
@@ -86,11 +86,11 @@ void LedMatrix::update_cursor(const int& row_index, const int& column_index, con
 
 
     // Revert old cursor and cue
-    revert_previous_cursor_location(row_index, column_index, orientation);
-    revert_previous_cue_location(row_index, column_index, orientation);
+    revertPreviousCursorLocation(row_index, column_index, orientation);
+    revertPreviousCueLocation(row_index, column_index, orientation);
 
     // Light new cursor position
-    set_to_corresponding_color(current_board_index, row_index, column_index, BoardState::cursor);
+    setToCorrespondingColor(current_board_index, row_index, column_index, BoardState::cursor);
 
     // Light new orientation cue
     if (game_state == GameState::place_boats)
@@ -99,15 +99,15 @@ void LedMatrix::update_cursor(const int& row_index, const int& column_index, con
         const int cue_column_index { RelativeIndex::getColumnIndex(column_index, 1, orientation) };
 
         if (cue_row_index != -1 && cue_column_index != -1){  // Show only if cue is in bounds
-            set_to_corresponding_color(0, cue_row_index, cue_column_index, BoardState::orientation_cue);
+            setToCorrespondingColor(0, cue_row_index, cue_column_index, BoardState::orientation_cue);
         }
     }
 
-    update_previous_cursor_positions(row_index, column_index, orientation);
+    updatePreviousCursorPositions(row_index, column_index, orientation);
     pixels.show();
 }
 
-void LedMatrix::revert_previous_cursor_location(const int& row_index, const int& column_index, const int& orientation)
+void LedMatrix::revertPreviousCursorLocation(const int& row_index, const int& column_index, const int& orientation)
 {
     std::vector<std::vector<BoardState>> previous_board_matrix;
 
@@ -118,14 +118,14 @@ void LedMatrix::revert_previous_cursor_location(const int& row_index, const int&
     }
 
 
-    set_to_corresponding_color(previous_screen_index,
+    setToCorrespondingColor(previous_screen_index,
         previous_cursor_row_index,
         previous_cursor_column_index,
         previous_board_matrix[previous_cursor_row_index][previous_cursor_column_index]
     );
 }
 
-void LedMatrix::revert_previous_cue_location(const int& row_index, const int& column_index, const int& orientation)
+void LedMatrix::revertPreviousCueLocation(const int& row_index, const int& column_index, const int& orientation)
 {
     std::vector<std::vector<BoardState>> previous_board_matrix;
 
@@ -144,7 +144,7 @@ void LedMatrix::revert_previous_cue_location(const int& row_index, const int& co
     const int previous_cue_column_index { RelativeIndex::getColumnIndex(previous_cursor_column_index, 1, previous_cursor_orientation) };
 
     if (previous_cue_row_index != -1 && previous_cue_column_index != -1) {  // Revert only if previous cue was in bounds
-        set_to_corresponding_color(0,
+        setToCorrespondingColor(0,
             previous_cue_row_index,
             previous_cue_column_index,
             boat_positions[previous_cue_row_index][previous_cue_column_index]
@@ -152,7 +152,7 @@ void LedMatrix::revert_previous_cue_location(const int& row_index, const int& co
     }
 }
 
-void LedMatrix::update_previous_cursor_positions(const int& row_index, const int& column_index, const int& orientation)
+void LedMatrix::updatePreviousCursorPositions(const int& row_index, const int& column_index, const int& orientation)
 {
     previous_cursor_row_index = row_index;
     previous_cursor_column_index = column_index;
@@ -168,50 +168,20 @@ void LedMatrix::update_previous_cursor_positions(const int& row_index, const int
 
 
 
-void LedMatrix::set_to_corresponding_color(const int& screen_index, const int& game_row_index, const int& game_column_index, const BoardState& board_state)
+void LedMatrix::setToCorrespondingColor(const int& screen_index, const int& game_row_index, const int& game_column_index, const BoardState& board_state)
 {
     const int offset_row {game_row_index + constants::LED_SETTINGS.TOP_OFFSET};
     const int offset_column {game_column_index + constants::LED_SETTINGS.LEFT_OFFSET};
+    const uint32_t color_32_bit { get32BitColor(constants::COLORS::BOARD_STATE_COLORS[static_cast<int>(board_state)]) };
 
-    uint32_t color_32_bit;
-
-    if (board_state == BoardState::empty_no_shot)
-    {
-        color_32_bit = get_32_bit_color(constants::COLORS::EMPTY_NO_SHOT);
-    }
-    else if (board_state == BoardState::empty_shot)
-    {
-        color_32_bit = get_32_bit_color(constants::COLORS::EMPTY_SHOT);
-    }
-    else if (board_state == BoardState::boat_no_shot)
-    {
-        color_32_bit = get_32_bit_color(constants::COLORS::BOAT_NO_SHOT);
-    }
-    else if (board_state == BoardState::boat_shot)
-    {
-        color_32_bit = get_32_bit_color(constants::COLORS::BOAT_SHOT);
-    }
-    else if (board_state == BoardState::boat_shipwreck)
-    {
-        color_32_bit = get_32_bit_color(constants::COLORS::BOAT_SHIPWRECK);
-    }
-    else if (board_state == BoardState::cursor)
-    {
-        color_32_bit = get_32_bit_color(constants::COLORS::CURSOR);
-    }
-    else if (board_state == BoardState::orientation_cue)
-    {
-        color_32_bit = get_32_bit_color(constants::COLORS::ORIENTATION_CUE);
-    }
-
-    pixels.setPixelColor(get_pixel_index(screen_index, offset_row, offset_column), color_32_bit);
+    pixels.setPixelColor(getPixelIndex(screen_index, offset_row, offset_column), color_32_bit);
 }
 
 
-int LedMatrix::get_pixel_index(const int& screen_index, const int& row_index, const int& column_index)
+int LedMatrix::getPixelIndex(const int& screen_index, const int& row_index, const int& column_index)
 {
-    int true_row_index { get_true_row_index(screen_index, row_index, column_index) };
-    int true_column_index  { get_true_column_index(screen_index, row_index, column_index) };
+    int true_row_index { getTrueRowIndex(screen_index, row_index, column_index) };
+    int true_column_index  { getTrueColumnIndex(screen_index, row_index, column_index) };
 
 
     if (true_column_index % 2 == 0){
@@ -226,9 +196,9 @@ int LedMatrix::get_pixel_index(const int& screen_index, const int& row_index, co
 
 
 
-int LedMatrix::get_true_row_index(const int& screen_index, const int& row_index, const int& column_index)
+int LedMatrix::getTrueRowIndex(const int& screen_index, const int& row_index, const int& column_index)
 {
-    const int orientation { get_orientation(screen_index) };
+    const int orientation { getOrientation(screen_index) };
 
 
     if (orientation == 0) {
@@ -247,9 +217,9 @@ int LedMatrix::get_true_row_index(const int& screen_index, const int& row_index,
     return -1;
 }
 
-int LedMatrix::get_true_column_index(const int& screen_index, const int& row_index, const int& column_index)
+int LedMatrix::getTrueColumnIndex(const int& screen_index, const int& row_index, const int& column_index)
 {
-    const int orientation { get_orientation(screen_index) };
+    const int orientation { getOrientation(screen_index) };
 
 
     if (orientation == 0) {
@@ -270,7 +240,7 @@ int LedMatrix::get_true_column_index(const int& screen_index, const int& row_ind
 
 
 
-int LedMatrix::get_orientation(const int& screen_index)
+int LedMatrix::getOrientation(const int& screen_index)
 {
     if (screen_index == 0) {
         return constants::LED_SETTINGS.BOAT_SCREEN_ORIENTATION;
@@ -283,7 +253,7 @@ int LedMatrix::get_orientation(const int& screen_index)
 }
 
 
-uint32_t LedMatrix::get_32_bit_color(const constants::RGB& color)
+uint32_t LedMatrix::get32BitColor(const constants::RGB& color)
 {
     return pixels.Color(color.r, color.g, color.b);
 }

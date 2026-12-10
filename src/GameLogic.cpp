@@ -22,7 +22,7 @@ GameLogic::GameLogic()
 	});
 }
 
-void GameLogic::continue_game(const Action& action)
+void GameLogic::continueGame(const Action& action)
 {
 	if (isValidAction(action) == false){
 		return;

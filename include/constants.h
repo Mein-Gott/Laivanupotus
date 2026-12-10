@@ -46,7 +46,7 @@ namespace constants
         }
     };
 
-    // Only one shared control pin layout is possible, so make the control pin connections identical for each board
+    // Only one shared control pin layout is sadly possible, so make the control pin connections identical for each board
     constexpr PLAYER_CONTROL_PINS CONTROL_PINS {32, 33, 25, 26, 27, 14, 4, true};
 
 
@@ -101,6 +101,18 @@ namespace constants
         constexpr RGB BOAT_SHIPWRECK {184, 80, 0};
         constexpr RGB CURSOR { 11, 219, 67 };
         constexpr RGB ORIENTATION_CUE { 104, 168, 121 };
+
+        // Has the same order as 'enum class BoardState' in GameLogic.h,
+        // allows for conversion to indices
+        constexpr RGB BOARD_STATE_COLORS[] = {
+            COLORS::EMPTY_NO_SHOT,
+            COLORS::EMPTY_SHOT,
+            COLORS::BOAT_NO_SHOT,
+            COLORS::BOAT_SHOT,
+            COLORS::BOAT_SHIPWRECK,
+            COLORS::CURSOR,
+            COLORS::ORIENTATION_CUE
+        };
     }
 
 

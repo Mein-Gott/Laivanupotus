@@ -71,7 +71,7 @@ class GameLogic {
 public:
 	GameLogic();
 
-    void continue_game(const Action& action);
+    void continueGame(const Action& action);
 
 	std::vector<std::vector<BoardState>> getBoatPositions(const int& player_id); // 0 == first player, 1 == second player
 	std::vector<std::vector<BoardState>> getShotPositions(const int& player_id); // 0 == first player, 1 == second player

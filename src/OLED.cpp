@@ -30,7 +30,7 @@ void OLED::setup()
 	second_player_shot_positions = std::vector<std::vector<BoardState>>(constants::ROWS, std::vector<BoardState>(constants::COLUMNS, BoardState::empty_no_shot));
 }
 
-void OLED::draw_screens() // std::vector<std::vector<BoardState>> boat_positions
+void OLED::drawScreens() // std::vector<std::vector<BoardState>> boat_positions
 {
 	screen.firstPage();
 	do {
@@ -73,11 +73,9 @@ void OLED::draw_screens() // std::vector<std::vector<BoardState>> boat_positions
 			for (int column = 0; column < constants::COLUMNS; ++column) {
 				if (second_player_boat_positions[row][column] == BoardState::empty_no_shot){
 					screen.drawBox(column * 3 + 60, row * 3 + 30, 1, 1);
-
 				}
 				else if (second_player_boat_positions[row][column] == BoardState::boat_no_shot){
 					screen.drawBox(column * 3 + 60, row * 3 + 30, 2, 2);
-
 				}
 			}
 		}
@@ -103,7 +101,7 @@ void OLED::draw_screens() // std::vector<std::vector<BoardState>> boat_positions
 }
 
 
-void OLED::update_boat_screen(const int& player_id, std::vector<std::vector<BoardState>> boat_positions)
+void OLED::updateBoatScreen(const int& player_id, std::vector<std::vector<BoardState>> boat_positions)
 {
 	if (player_id == 0){
 		first_player_boat_positions = boat_positions;
@@ -113,7 +111,7 @@ void OLED::update_boat_screen(const int& player_id, std::vector<std::vector<Boar
 	}
 }
 
-void OLED::update_shot_screen(const int& player_id, std::vector<std::vector<BoardState>> shot_positions)
+void OLED::updateShotScreen(const int& player_id, std::vector<std::vector<BoardState>> shot_positions)
 {
 	if (player_id == 0){
 		first_player_shot_positions = shot_positions;

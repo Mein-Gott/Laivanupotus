@@ -15,9 +15,9 @@ public:
 	OLED();
     void setup();
 
-    void draw_screens();
-    void update_boat_screen(const int& player_id, std::vector<std::vector<BoardState>> boat_positions);
-    void update_shot_screen(const int& player_id, std::vector<std::vector<BoardState>> shot_positions);
+    void drawScreens();
+    void updateBoatScreen(const int& player_id, std::vector<std::vector<BoardState>> boat_positions);
+    void updateShotScreen(const int& player_id, std::vector<std::vector<BoardState>> shot_positions);
     
 
 private: 

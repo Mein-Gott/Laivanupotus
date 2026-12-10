@@ -31,20 +31,20 @@ void Controls::loop()
 	if (digitalRead(ok_button_pin_DT) == LOW) {
 		new_action_available = true;
 
-		update_knob_values();
+		updateKnobValues();
 
 		while (digitalRead(ok_button_pin_DT) == LOW) delay(10);
   	}
 }
 
-void Controls::update_knob_values()
+void Controls::updateKnobValues()
 {
-	row_knob_value = cyclic_position(row_knob.position(), 10);
-	column_knob_value = cyclic_position(column_knob.position(), 10);
-	orientation_knob_value = cyclic_position(orientation_knob.position(), 4);
+	row_knob_value = cyclicPosition(row_knob.position(), 10);
+	column_knob_value = cyclicPosition(column_knob.position(), 10);
+	orientation_knob_value = cyclicPosition(orientation_knob.position(), 4);
 }
 
-int Controls::cyclic_position(const int& position, const int& cycle_length)
+int Controls::cyclicPosition(const int& position, const int& cycle_length)
 {
 	int true_position { position % cycle_length };
 
@@ -59,12 +59,12 @@ int Controls::cyclic_position(const int& position, const int& cycle_length)
 void Controls::callback(int32_t position)
 {
 	if (instance != nullptr) {
-		instance->when_turned(position);
+		instance->whenTurned(position);
 	}
 }
 
-void Controls::when_turned(int32_t position) // Position actually not needed here
+void Controls::whenTurned(const int32_t& position) // Position actually not needed here
 {
-	update_knob_values();	
+	updateKnobValues();	
 	new_cursor_position_available = true;
 }

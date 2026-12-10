@@ -14,27 +14,27 @@ public:
     LedMatrix();
     void setup();
 
-    void update_boat_screen(std::vector<std::vector<BoardState>> boats);
-    void update_shot_screen(std::vector<std::vector<BoardState>> shots);
-    void update_game_state(GameState& state);
+    void updateBoatScreen(std::vector<std::vector<BoardState>> boats);
+    void updateShotScreen(std::vector<std::vector<BoardState>> shots);
+    void updateGameState(const GameState& state);
 
-    void update_cursor(const int& row_index, const int& column_index, const int& orientation);
+    void updateCursor(const int& row_index, const int& column_index, const int& orientation);
 
     
 private:
-    int get_pixel_index(const int& screen_index, const int& row_index, const int& column_index);
+    int getPixelIndex(const int& screen_index, const int& row_index, const int& column_index);
 
-    int get_true_row_index(const int& screen_index, const int& row_index, const int& column_index);
-    int get_true_column_index(const int& screen_index, const int& row_index, const int& column_index);
+    int getTrueRowIndex(const int& screen_index, const int& row_index, const int& column_index);
+    int getTrueColumnIndex(const int& screen_index, const int& row_index, const int& column_index);
 
-    int get_orientation(const int& screen_index);
+    int getOrientation(const int& screen_index);
 
 
-    uint32_t get_32_bit_color(const constants::RGB& color);
-    void set_to_corresponding_color(const int& screen_index, const int& game_row_index, const int& game_column_index, const BoardState& board_state);
-    void revert_previous_cursor_location(const int& row_index, const int& column_index, const int& orientation);
-    void revert_previous_cue_location(const int& row_index, const int& column_index, const int& orientation);
-    void update_previous_cursor_positions(const int& row_index, const int& column_index, const int& orientation);
+    uint32_t get32BitColor(const constants::RGB& color);
+    void setToCorrespondingColor(const int& screen_index, const int& game_row_index, const int& game_column_index, const BoardState& board_state);
+    void revertPreviousCursorLocation(const int& row_index, const int& column_index, const int& orientation);
+    void revertPreviousCueLocation(const int& row_index, const int& column_index, const int& orientation);
+    void updatePreviousCursorPositions(const int& row_index, const int& column_index, const int& orientation);
 
 
 private: 
