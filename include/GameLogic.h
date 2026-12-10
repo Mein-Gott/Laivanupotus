@@ -76,33 +76,35 @@ public:
 	std::vector<std::vector<BoardState>> getBoatPositions(const int& player_id); // 0 == first player, 1 == second player
 	std::vector<std::vector<BoardState>> getShotPositions(const int& player_id); // 0 == first player, 1 == second player
 	
-	GameState gameState;
+	GameState& getGameState();
 
+	
 	
 private:
     void placeBoat(const Action& action);
+	void afterBoatPlacement(const int& player_id);
     void makeStrike(const Action& action);
 	void switchTurn();
-	void switchToMakingShots();
 	void endGame(const int& winner_player_id);
 
 	bool isValidAction(const Action& action);
 	bool isValidPlayerId(const int& player_id);
 	bool isValidForShipPlacement(const Action& action);
 	int oppositeId(const int& player_id);
-
+	
 	
 	struct Player
 	{
 		std::vector<std::vector<BoardState>> boat_positions;
 		std::vector<std::vector<BoardState>> shot_positions;
-
+		
 		int boat_area_left;
 	};
-
+	
 private:
-    int player_in_turn; // 0 or 1, 0 acts first
-	int current_boat_length_index; // Running index for array "constants::BOAT_LENGTHS"
-
+	GameState gameState { GameState::place_boats };
+    int player_in_turn { 0 }; // Relevant when making strikes. Has a value of '0' or '1'. Main player ('0') acts first.
+	int boat_length_indices[2] = { 0, 0 }; // Players' running indices for array "constants::BOAT_LENGTHS". Keeps track of which boats have been placed
+	
 	std::vector<Player> players;
 };

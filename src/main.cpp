@@ -23,7 +23,7 @@ void send_matrices_to_secondary_board()
 	const Boards boards{
 		gameLogic.getBoatPositions(1),
 		gameLogic.getShotPositions(1),
-		gameLogic.gameState
+		gameLogic.getGameState()
 	};
 
 	ESPNOW::BoardsMessage message = ESPNOW::serialize_boards(boards);
@@ -46,7 +46,7 @@ void main_board_cycle(Action action)
 	// UPDATE MAIN BOARD LED MATRICES
 	ledMatrix.update_boat_screen(gameLogic.getBoatPositions(constants::PLAYER_DEVICE_INDEX));
 	ledMatrix.update_shot_screen(gameLogic.getShotPositions(constants::PLAYER_DEVICE_INDEX));
-	ledMatrix.update_game_state(gameLogic.gameState);
+	ledMatrix.update_game_state(gameLogic.getGameState());
 
 	// UPDATE SECONDARY BOARD LED MATRICES
 	send_matrices_to_secondary_board();
