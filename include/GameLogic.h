@@ -76,8 +76,7 @@ public:
 	std::vector<std::vector<BoardState>> getBoatPositions(const int& player_id); // 0 == first player, 1 == second player
 	std::vector<std::vector<BoardState>> getShotPositions(const int& player_id); // 0 == first player, 1 == second player
 	
-	GameState& getGameState();
-
+	GameState getGameState();
 	
 	
 private:

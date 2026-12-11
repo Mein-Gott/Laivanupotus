@@ -39,12 +39,12 @@ void GameLogic::continueGame(const Action& action)
 
 void GameLogic::placeBoat(const Action& action)
 {
-	if (isValidForShipPlacement(action) == false){
+	if (isValidForShipPlacement(action) == false) {
 		return;
 	}
 	
 
-	const int boat_length{ constants::BOAT_LENGTHS[boat_length_indices[action.player_id]] };
+	const int boat_length { constants::BOAT_LENGTHS[boat_length_indices[action.player_id]] };
 
 	for (int i = 0; i < boat_length; ++i)
 	{
@@ -82,7 +82,8 @@ void GameLogic::makeStrike(const Action& action)
 	{
 		players[striker].shot_positions[action.row_knob_value][action.column_knob_value] = BoardState::empty_shot;
 		players[victim].boat_positions[action.row_knob_value][action.column_knob_value] = BoardState::empty_shot;
-		return switchTurn();
+		player_in_turn = oppositeId(player_in_turn);
+		return;
 	}
 
 	if (players[victim].boat_positions[action.row_knob_value][action.column_knob_value] == BoardState::boat_no_shot)
@@ -91,8 +92,8 @@ void GameLogic::makeStrike(const Action& action)
 		players[victim].boat_positions[action.row_knob_value][action.column_knob_value] = BoardState::boat_shot;
 		players[victim].boat_area_left -= 1;
 		
-		if (players[victim].boat_area_left == 0){
-			return endGame(striker);
+		if (players[victim].boat_area_left == 0) {
+			endGame(striker);
 		}
 
 		// Don't switch turn after a successful strike
@@ -101,9 +102,9 @@ void GameLogic::makeStrike(const Action& action)
 
 
 
-void GameLogic::endGame(const int& winner_player_id)
+void GameLogic::endGame(const int& winner_id)
 {
-
+	gameState = GameState::game_ends;
 }
 
 int GameLogic::oppositeId(const int& player_id)
@@ -178,7 +179,7 @@ std::vector<std::vector<BoardState>> GameLogic::getShotPositions(const int& play
 }
 
 
-GameState& GameLogic::getGameState()
+GameState GameLogic::getGameState()
 {
 	return gameState;
 }
@@ -218,6 +219,10 @@ bool GameLogic::isValidAction(const Action& action)
 
 bool GameLogic::isValidForShipPlacement(const Action& action)
 {
+	if (boat_length_indices[action.player_id] >= constants::NUMBER_OF_BOATS) {
+		return false;
+	}
+
 	const int boat_length{ constants::BOAT_LENGTHS[boat_length_indices[action.player_id]] };
 
 	for (int i = 0; i < boat_length; ++i)
@@ -234,20 +239,4 @@ bool GameLogic::isValidForShipPlacement(const Action& action)
 	}
 
 	return true;
-}
-
-void GameLogic::switchTurn()
-{
-	if (player_in_turn < 0 || player_in_turn > 1){
-		if (constants::RUN_IN_DEBUG_MODE){
-			Serial.print("switchTurn: 'player_in_turn'-variable is out of bounds (doesn't have a value of 0 or 1)");
-		}
-	}
-
-	if (player_in_turn == 0) {
-		player_in_turn = 1;
-	}
-	else if (player_in_turn == 1) {
-		player_in_turn = 0;
-	}
 }
