@@ -9,8 +9,6 @@
 Controls* Controls::instance = nullptr;
 
 
-// CONTROLS:
-
 Controls::Controls()
 {
 	instance = this;
@@ -63,7 +61,7 @@ void Controls::callback(int32_t position)
 	}
 }
 
-void Controls::whenTurned(const int32_t& position) // Position actually not needed here
+void Controls::whenTurned(const int32_t& position)
 {
 	updateKnobValues();	
 	new_cursor_position_available = true;

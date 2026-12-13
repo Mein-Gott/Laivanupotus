@@ -32,8 +32,8 @@ private:
 
     uint32_t get32BitColor(const constants::RGB& color);
     void setToCorrespondingColor(const int& screen_index, const int& game_row_index, const int& game_column_index, const BoardState& board_state);
-    void revertPreviousCursorLocation(const int& row_index, const int& column_index, const int& orientation);
-    void revertPreviousCueLocation(const int& row_index, const int& column_index, const int& orientation);
+    void revertPreviousCursorLocation();
+    void revertPreviousCueLocation();
     void updatePreviousCursorPositions(const int& row_index, const int& column_index, const int& orientation);
 
 

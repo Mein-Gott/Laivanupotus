@@ -30,7 +30,7 @@ void OLED::setup()
 	second_player_shot_positions = std::vector<std::vector<BoardState>>(constants::ROWS, std::vector<BoardState>(constants::COLUMNS, BoardState::empty_no_shot));
 }
 
-void OLED::drawScreens() // std::vector<std::vector<BoardState>> boat_positions
+void OLED::drawScreens()
 {
 	screen.firstPage();
 	do {

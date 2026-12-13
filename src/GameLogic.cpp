@@ -6,8 +6,6 @@
 
 
 
-// GameLogic class
-
 GameLogic::GameLogic()
 {
     players.push_back(Player{
@@ -82,6 +80,8 @@ void GameLogic::makeStrike(const Action& action)
 	{
 		players[striker].shot_positions[action.row_knob_value][action.column_knob_value] = BoardState::empty_shot;
 		players[victim].boat_positions[action.row_knob_value][action.column_knob_value] = BoardState::empty_shot;
+
+		// Switch turn
 		player_in_turn = oppositeId(player_in_turn);
 		return;
 	}

@@ -17,7 +17,7 @@ struct Action
 	int player_id{ 0 }; // 0 == first player, 1 == second player
 	int row_knob_value{ 0 }; // 0 - 9
 	int column_knob_value{ 0 }; // 0 - 9
-	int orientation_knob_value{ 0 }; // 0 - 4
+	int orientation_knob_value{ 0 }; // 0 - 3
 
 	Action(int player = 0, int row = 0, int column = 0, int orientation = 0)
     	: player_id(player),
@@ -83,7 +83,6 @@ private:
     void placeBoat(const Action& action);
 	void afterBoatPlacement(const int& player_id);
     void makeStrike(const Action& action);
-	void switchTurn();
 	void endGame(const int& winner_player_id);
 
 	bool isValidAction(const Action& action);
@@ -103,7 +102,7 @@ private:
 private:
 	GameState gameState { GameState::place_boats };
     int player_in_turn { 0 }; // Relevant when making strikes. Has a value of '0' or '1'. Main player ('0') acts first.
-	int boat_length_indices[2] = { 0, 0 }; // Players' running indices for array "constants::BOAT_LENGTHS". Keeps track of which boats have been placed
+	int boat_length_indices[2] = { 0, 0 }; // Players' running indices for array "constants::BOAT_LENGTHS". Keeps track of which boats players have placed on the board
 	
 	std::vector<Player> players;
 };

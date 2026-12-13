@@ -35,7 +35,7 @@ void LedMatrix::setup()
 
 void LedMatrix::updateBoatScreen(std::vector<std::vector<BoardState>> boats)
 {
-    boat_positions = boats; // Save updated values to let cursor change values safely
+    boat_positions = boats; // Save updated values to let cursor change colors safely
 
     for (int game_row = 0; game_row < constants::ROWS; ++game_row)
     {
@@ -50,7 +50,7 @@ void LedMatrix::updateBoatScreen(std::vector<std::vector<BoardState>> boats)
 
 void LedMatrix::updateShotScreen(std::vector<std::vector<BoardState>> shots)
 {
-    shot_positions = shots;
+    shot_positions = shots; // Save updated values to let cursor change colors safely
 
     for (int game_row = 0; game_row < constants::ROWS; ++game_row)
     {
@@ -86,8 +86,8 @@ void LedMatrix::updateCursor(const int& row_index, const int& column_index, cons
 
 
     // Revert old cursor and cue
-    revertPreviousCursorLocation(row_index, column_index, orientation);
-    revertPreviousCueLocation(row_index, column_index, orientation);
+    revertPreviousCursorLocation();
+    revertPreviousCueLocation();
 
     // Light new cursor position
     setToCorrespondingColor(current_board_index, row_index, column_index, BoardState::cursor);
@@ -107,7 +107,7 @@ void LedMatrix::updateCursor(const int& row_index, const int& column_index, cons
     pixels.show();
 }
 
-void LedMatrix::revertPreviousCursorLocation(const int& row_index, const int& column_index, const int& orientation)
+void LedMatrix::revertPreviousCursorLocation()
 {
     std::vector<std::vector<BoardState>> previous_board_matrix;
 
@@ -125,7 +125,7 @@ void LedMatrix::revertPreviousCursorLocation(const int& row_index, const int& co
     );
 }
 
-void LedMatrix::revertPreviousCueLocation(const int& row_index, const int& column_index, const int& orientation)
+void LedMatrix::revertPreviousCueLocation()
 {
     std::vector<std::vector<BoardState>> previous_board_matrix;
 

@@ -1,3 +1,13 @@
+/*
+ Rui Santos
+ Complete project details at https://RandomNerdTutorials.com/esp-now-esp32-arduino-ide/
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files.
+  The above copyright notice and this permission notice shall be included in all
+ copies or substantial portions of the Software.
+*/
+
+
 #include "LedMatrix.h"
 #include "GameLogic.h"
 #include "Controls.h"
@@ -144,9 +154,6 @@ void setup()
 
 
 
-
-
-
 void send_action_to_main_board(Action action)
 {
 	esp_err_t result = esp_now_send(receiver_MAC_address, (uint8_t *) &action, sizeof(action));
@@ -155,8 +162,6 @@ void send_action_to_main_board(Action action)
 		Serial.println("Error sending the data");
 	}
 }
-
-
 
 
 
